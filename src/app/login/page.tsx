@@ -296,7 +296,13 @@ function LoginForm() {
           </div>
 
           <p className="text-center text-[13px] text-[#5F5E5A]">
-            Private. Only your account can sign in.
+            Private. Only your account can sign in.{' '}
+            <a
+              href="/welcome"
+              className="text-[#B7341F] font-semibold hover:underline"
+            >
+              Explore WRESUME →
+            </a>
           </p>
         </form>
       </div>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="description" content="One career profile. Always up to date. WRESUME keeps your verified experience in sync and turns it into tailored A4 resumes, guided cover letters, and interactive portfolios." />
+  <title>WRESUME — Your career, in sync.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&display=swap" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Crect width='140' height='140' rx='32' fill='%23F7F5F0'/%3E%3Cpath d='M92 22 C132 40 132 110 78 122 C28 130 8 82 26 50 C38 28 60 18 80 20' fill='none' stroke='%231C1C1E' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='108' cy='30' r='9' fill='%23B7341F'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: #F7F5F0;
+      --paper-alt: #EFECE4;
+      --tab: #FBFAF7;
+      --white: #FFFFFF;
+      --ink: #1C1C1E;
+      --muted: #5F5E5A;
+      --line: #E4E0D7;
+      --line-input: #D8D4CA;
+      --vermilion: #B7341F;
+      --vermilion-soft: rgba(183, 52, 31, 0.10);
+      --sage: #3D6B45;
+      --sage-soft: rgba(61, 107, 69, 0.10);
+      --indigo: #264A73;
+      --amber: #8A5A12;
+      --shadow: 0 24px 64px rgba(28, 28, 30, 0.11);
+      --shadow-soft: 0 12px 32px rgba(28, 28, 30, 0.07);
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    .serif { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; }
+    .container { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .scroll-bar { position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; background: linear-gradient(90deg, #B7341F, #E4573D); z-index: 90; pointer-events: none; transition: width 70ms linear; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--vermilion); font-size: 11px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--vermilion); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px; font-size: 13.5px; font-weight: 650; transition: transform .22s ease, background .22s ease, box-shadow .22s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--ink); color: var(--paper); box-shadow: 0 10px 24px rgba(28,28,30,.15); }
+    .btn-primary:hover { background: var(--vermilion); }
+    .btn-secondary { background: rgba(255,255,255,.78); border-color: var(--line-input); color: var(--ink); }
+    .btn-secondary:hover { background: #fff; border-color: var(--ink); }
+    .site-header { height: 76px; display: flex; align-items: center; position: sticky; top: 0; z-index: 60; background: rgba(247,245,240,.88); backdrop-blur: blur(16px); border-bottom: 1px solid var(--line); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Shippori Mincho", Georgia, serif; font-size: 18px; font-weight: 600; letter-spacing: .12em; }
+    .nav-links { display: flex; align-items: center; gap: 26px; margin-left: auto; margin-right: 12px; }
+    .nav-links a { font-size: 13px; color: var(--muted); transition: color .2s; }
+    .nav-links a:hover { color: var(--vermilion); }
+    .menu-toggle { display: none; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px; }
+    .hero { padding: 72px 0; position: relative; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: .94fr 1.06fr; gap: 48px; align-items: center; }
+    .hero h1 { font-family: "Shippori Mincho", Georgia, serif; font-size: clamp(44px, 6vw, 72px); line-height: 1.01; letter-spacing: -.03em; font-weight: 600; margin: 22px 0 18px; }
+    .hero h1 .soft { display: block; font-family: Georgia, serif; font-style: italic; font-weight: 400; color: var(--vermilion); }
+    .hero-copy > p { color: var(--muted); line-height: 1.7; font-size: 16.5px; max-width: 480px; margin: 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .section { padding: 84px 0; }
+    .section-alt { background: var(--paper-alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .board { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-soft); }
+    @media (max-width: 900px) { .hero-grid, .grid-2 { grid-template-columns: 1fr; } .nav-links { display: none; } .menu-toggle { display: inline-flex; } }
+  </style>
+</head>
+<body>
+  <div class="scroll-bar" id="sb"></div>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <svg width="30" height="30" viewBox="0 0 140 140"><path d="M92 22 C132 40 132 110 78 122 C28 130 8 82 26 50 C38 28 60 18 80 20" fill="none" stroke="#1C1C1E" stroke-width="10" stroke-linecap="round"/><circle cx="108" cy="30" r="9" fill="#B7341F"/></svg>
+        <span>WRESUME</span>
+      </a>
+      <nav class="nav-links"><a href="#vault">Career vault</a><a href="#tailor">For every job</a></nav>
+      <a class="btn btn-primary" href="https://wresume-tau.vercel.app/login">Open WRESUME →</a>
+      <button class="menu-toggle" onclick="document.querySelector('.nav-links').style.display='flex'">☰</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Career Vault · Extension v1.2.9 · 50 A4 Formats</span>
+          <h1>One career profile.<span class="soft">Always up to date.</span></h1>
+          <p>Never hunt between your laptop and phone for the right resume again. WRESUME syncs your real work across 9 platforms and shapes role-sharp A4 resumes straight from memory.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://wresume-tau.vercel.app/login">Build your profile →</a>
+            <a class="btn btn-secondary" href="https://wresume-tau.vercel.app/welcome">Open interactive showcase</a>
+          </div>
+        </div>
+        <div class="board">
+          <strong style="font-family:'Shippori Mincho',serif;font-size:22px;">Live App Integration</strong>
+          <p style="color:var(--muted);line-height:1.7;">This static export mirrors the live interactive landing page hosted natively inside WRESUME at <code>/</code> and <code>/welcome</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('sb').style.width=(window.scrollY/Math.max(1,h.scrollHeight-window.innerHeight)*100)+'%';},{passive:true});</script>
+</body>
+</html>
