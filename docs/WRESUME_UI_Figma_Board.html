@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WRESUME — Interactive Figma UI Canvas (All Pages)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&display=swap" />
+<style>
+  :root {
+    --canvas: #1E1E22;
+    --panel: #26262B;
+    --border: #393941;
+    --washi: #F7F5F0;
+    --ink: #1C1C1E;
+    --mute: #5F5E5A;
+    --hair: #E4E0D7;
+    --red: #B7341F;
+    --green: #3D6B45;
+    --amber: #8A5A12;
+    --orange: #E07A16;
+    --blue: #264A73;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--canvas); color: #F2F0EC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .shell { display: grid; grid-template-columns: 240px 1fr 270px; grid-template-rows: 52px 1fr; height: 100vh; }
+
+  /* Figma Top Toolbar */
+  .bar { grid-column: 1 / -1; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13px; }
+  .mark { width: 26px; height: 26px; border-radius: 7px; background: var(--red); display: grid; place-items: center; font-family: "Shippori Mincho", serif; color: #fff; }
+  .tools { display: flex; align-items: center; gap: 6px; }
+  .tbtn { background: #32323A; color: #F2F0EC; border: 1px solid #44444E; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .tbtn:hover { background: #3F3F49; }
+  .tbtn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* Left Layers */
+  .left { background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .sec-h { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #9E9CA4; margin: 10px 8px 4px; font-weight: 700; }
+  .layer { width: 100%; text-align: left; border: 0; background: transparent; color: #DCDAD4; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .layer:hover { background: #313138; }
+  .layer.active { background: #3A2524; color: #fff; border: 1px solid #B7341F; }
+  .layer span.tag { font-size: 10px; color: #9E9CA4; }
+
+  /* Canvas */
+  .stage { position: relative; overflow: auto; background-image: radial-gradient(#34343B 1px, transparent 1px); background-size: 20px 20px; padding: 34px; }
+  .board { transform-origin: 0 0; display: grid; grid-template-columns: repeat(4, 390px); gap: 54px 44px; width: max-content; padding-bottom: 120px; }
+
+  /* Artboards */
+  .frame-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .frame-wrap.wide { grid-column: span 2; }
+  .frame-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #C8C6BE; font-weight: 600; cursor: pointer; }
+  .frame { width: 390px; min-height: 760px; border-radius: 28px; background: var(--washi); color: var(--ink); border: 3px solid #393941; padding: 20px 18px 84px; position: relative; overflow: hidden; box-shadow: 0 22px 48px rgba(0,0,0,0.42); display: flex; flex-direction: column; gap: 14px; transition: border-color .15s; }
+  .frame-wrap.wide .frame { width: 824px; min-height: 760px; padding-bottom: 24px; }
+  .frame.selected { border-color: #B7341F; box-shadow: 0 0 0 3px rgba(183,52,31,0.35), 0 22px 48px rgba(0,0,0,0.45); }
+
+  /* Shared UI inside screens */
+  .toprow { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .h1 { font-family: "Shippori Mincho", serif; font-size: 28px; font-weight: 700; margin: 0; line-height: 1.1; }
+  .sub { font-size: 12px; color: var(--mute); margin: 3px 0 0; }
+  .wbadge { width: 38px; height: 38px; border-radius: 10px; background: var(--red); color: #fff; font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 17px; display: grid; place-items: center; flex-shrink: 0; }
+  .card { background: #fff; border: 1px solid var(--hair); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+  .card.dark { background: var(--ink); color: var(--washi); border-color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #EFECE4; color: var(--ink); }
+  .pill.green { background: rgba(61,107,69,0.14); color: var(--green); }
+  .pill.red { background: rgba(183,52,31,0.12); color: var(--red); }
+  .pill.blue { background: rgba(38,74,115,0.14); color: var(--blue); }
+  .btn { border-radius: 11px; padding: 9px 12px; font-size: 12px; font-weight: 700; border: 1px solid var(--ink); background: var(--ink); color: #fff; text-align: center; }
+  .btn.light { background: #fff; color: var(--ink); }
+  .btn.crimson { background: var(--red); border-color: var(--red); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bnav { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #FBFAF7; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; text-align: center; font-size: 10.5px; color: var(--mute); font-weight: 600; }
+  .bnav span.on { color: var(--red); font-weight: 700; }
+
+  /* Calendar Mosaic */
+  .calgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  .c { height: 22px; border-radius: 5px; background: #EBE7DF; }
+  .c.r { background: var(--red); } .c.o { background: var(--orange); } .c.g { background: var(--green); } .c.f { background: transparent; border: 1px dashed var(--hair); }
+  .mhead { display: grid; grid-template-columns: repeat(8, 1fr); font-size: 9px; text-align: center; font-weight: 700; color: var(--mute); }
+
+  /* Right Inspector */
+  .right { background: var(--panel); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .ibox { background: #1E1E22; border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .swrow { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+  .sw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #555; }
+  .code { font-family: ui-monospace, monospace; font-size: 11px; color: #CFCBC2; background: #151518; padding: 8px; border-radius: 6px; word-break: break-word; }
+
+  @media (max-width: 1080px) {
+    .shell { grid-template-columns: 1fr; grid-template-rows: 52px 1fr; }
+    .left, .right { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <div class="brand">
+      <div class="mark">W</div>
+      <span>WRESUME — Complete UI Architecture &amp; App Board</span>
+    </div>
+    <div class="tools">
+      <button class="tbtn" onclick="setZoom(0.6)">60%</button>
+      <button class="tbtn" onclick="setZoom(0.8)">80%</button>
+      <button class="tbtn" onclick="setZoom(1)">100%</button>
+      <button class="tbtn primary" onclick="exportSelectedSvg()">Copy Frame SVG (Paste in Figma)</button>
+    </div>
+  </header>
+
+  <aside class="left" id="layers">
+    <div class="sec-h">Artboards (8 Screens)</div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="board" id="board">
+
+      <!-- 01 ONBOARDING -->
+      <div class="frame-wrap" data-id="onboarding">
+        <div class="frame-head"><span>01 · Onboarding Wizard</span><span>390 × 760</span></div>
+        <div class="frame" id="f-onboarding">
+          <div style="text-align:center; padding-top:8px;">
+            <div class="wbadge" style="margin:0 auto 8px; width:52px; height:52px; font-size:24px;">W</div>
+            <div style="font-size:10px; font-weight:700; color:var(--mute); letter-spacing:.08em;">STEP 1 &rarr; 2 OF 2</div>
+            <h2 class="h1" style="font-size:24px; margin-top:4px;">Start with your resume</h2>
+            <p class="sub">Detects IT vs Non-IT &amp; fills Personal Info</p>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;">Import from resume PDF</strong>
+            <div class="btn">Upload resume PDF (3-stage scan)</div>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+              <div style="width:46px; height:46px; border-radius:50%; border:4px solid var(--green); display:grid; place-items:center; font-weight:700; font-size:12px;">84%</div>
+              <div>
+                <div style="font-size:12px; font-weight:700;">Detected: IT Track</div>
+                <div style="font-size:11px; color:var(--green);">Auto-recommends GitHub, LeetCode, HF</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="font-size:13px;">Tick Free Apps &amp; Connect (&lt;2 Clicks)</strong>
+            <div class="row2" style="gap:6px;">
+              <div class="pill green">&#9745; GitHub</div>
+              <div class="pill green">&#9745; LeetCode</div>
+              <div class="pill green">&#9745; Gmail (200d)</div>
+              <div class="pill">&#9744; Notion · Figma</div>
+            </div>
+            <div class="btn crimson">Connect Ticked Apps (3)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 HOME -->
+      <div class="frame-wrap" data-id="home">
+        <div class="frame-head"><span>02 · Home Cockpit (/)</span><span>390 × 760</span></div>
+        <div class="frame selected" id="f-home">
+          <div class="toprow">
+            <div><div style="font-size:11px; color:var(--mute);">Wed, 23 Dec</div><h2 class="h1">Hello, Wajid</h2></div>
+            <div class="wbadge">W</div>
+          </div>
+          <div class="card dark">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#CFCBC2;"><span>Today</span><span>3 things</span></div>
+            <div style="font-size:12px;">&#128308; Entrupy: 14 days waiting, no reply &rsaquo;</div>
+            <div style="font-size:12px;">&#128992; Add 1 project metric (88% ready) &rsaquo;</div>
+            <div style="font-size:12px;">&#128994; Best resume ready for A4 export &rsaquo;</div>
+          </div>
+          <div class="row3">
+            <div class="card"><strong style="font-size:20px; font-family:'Shippori Mincho',serif;">12</strong><span class="sub">Saved</span></div>
+            <div class="card"><strong style="font-size:20px; font-family:'Shippori Mincho',serif;">8</strong><span class="sub">Waiting</span></div>
+            <div class="card"><strong style="font-size:20px; font-family:'Shippori Mincho',serif;">2</strong><span class="sub">Interview</span></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div><strong style="font-family:'Shippori Mincho',serif; font-size:17px;">Unified Activity</strong> <span class="pill green">6d streak</span></div>
+              <span class="btn" style="padding:4px 8px; font-size:10px;">Full year</span>
+            </div>
+            <div class="sub" style="margin:0;">Nov 2 – Dec 23 · Best 14d</div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <span class="pill" style="background:var(--ink); color:#fff;">All (42)</span>
+              <span class="pill">WRESUME (9)</span>
+              <span class="pill">GitHub (21)</span>
+              <span class="pill">LeetCode (12)</span>
+            </div>
+            <div class="mhead">
+              <span style="color:var(--red);">NOV 2</span><span>9</span><span>16</span><span>23</span><span>30</span><span style="color:var(--red);">DEC 7</span><span>14</span><span>21</span>
+            </div>
+            <div class="calgrid">
+              <div class="c"></div><div class="c o"></div><div class="c g"></div><div class="c"></div><div class="c r"></div><div class="c g"></div><div class="c o"></div><div class="c g"></div>
+              <div class="c r"></div><div class="c g"></div><div class="c o"></div><div class="c g"></div><div class="c g"></div><div class="c o"></div><div class="c g"></div><div class="c g" style="outline:2px solid #1C1C1E;"></div>
+              <div class="c g"></div><div class="c"></div><div class="c g"></div><div class="c o"></div><div class="c"></div><div class="c r"></div><div class="c g"></div><div class="c f"></div>
+              <div class="c o"></div><div class="c g"></div><div class="c r"></div><div class="c g"></div><div class="c g"></div><div class="c g"></div><div class="c o"></div><div class="c f"></div>
+            </div>
+            <div style="background:var(--washi); border:1px solid var(--hair); border-radius:10px; padding:7px 9px; font-size:10.5px;">
+              <strong>Today · Wed 23 Dec:</strong> GitHub · 4 | LeetCode · 2 | WRESUME · 1
+            </div>
+          </div>
+          <div class="bnav"><span class="on">Home</span><span>Resume</span><span>Jobs</span><span>Work</span><span>Portfolio</span></div>
+        </div>
+      </div>
+
+      <!-- 03 RESUME STUDIO -->
+      <div class="frame-wrap" data-id="resume">
+        <div class="frame-head"><span>03 · Resume Studio (/resume)</span><span>390 × 760</span></div>
+        <div class="frame" id="f-resume">
+          <div class="toprow">
+            <div><h2 class="h1">Best Version</h2><p class="sub">Classic ATS ★ · Auto-synced via JEV</p></div>
+            <div class="wbadge">W</div>
+          </div>
+          <div class="card" style="padding:9px 12px; flex-direction:row; justify-content:space-between; align-items:center;">
+            <span style="font-size:11.5px; font-weight:600;">&#128308; +2 facts from GitHub sync</span>
+            <span class="pill" style="background:var(--ink); color:#fff;">Apply Diff</span>
+          </div>
+          <div class="card" style="width:240px; margin:0 auto; min-height:270px; justify-content:space-between; box-shadow:0 10px 24px rgba(0,0,0,0.08);">
+            <div>
+              <div style="font-family:'Shippori Mincho',serif; font-weight:700; font-size:17px;">WAJID IQBAL</div>
+              <div style="color:var(--red); font-size:10px; font-weight:700;">Data Science &amp; AI · IIT Guwahati</div>
+              <hr style="border:0; border-top:1.5px solid var(--ink); margin:8px 0;"/>
+              <div style="height:7px; background:#EAE6DC; border-radius:3px; margin:6px 0;"></div>
+              <div style="height:7px; width:82%; background:#EAE6DC; border-radius:3px; margin:6px 0;"></div>
+              <div style="height:7px; width:90%; background:#EAE6DC; border-radius:3px; margin:14px 0 6px;"></div>
+              <div style="height:7px; width:74%; background:#EAE6DC; border-radius:3px;"></div>
+            </div>
+            <div class="row2" style="gap:6px;"><div class="btn">Download</div><div class="btn light">Share</div></div>
+          </div>
+          <div class="card">
+            <div style="font-size:10px; font-weight:700; color:var(--mute);">FORMAT PRESETS</div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="pill" style="background:var(--ink); color:#fff;">★ Classic</span>
+              <span class="pill">Modern</span><span class="pill">Editorial</span><span class="pill">Compact</span>
+            </div>
+          </div>
+          <div class="card dark">
+            <strong style="font-size:13px;">Tailor Resume &amp; Cover Letter</strong>
+            <div style="display:flex; gap:6px;"><div style="flex:1; background:#fff; color:var(--mute); border-radius:8px; padding:8px; font-size:11px;">Paste JD...</div><div class="btn crimson">Tailor</div></div>
+          </div>
+          <div class="bnav"><span>Home</span><span class="on">Resume</span><span>Jobs</span><span>Work</span><span>Portfolio</span></div>
+        </div>
+      </div>
+
+      <!-- 04 JOBS -->
+      <div class="frame-wrap" data-id="jobs">
+        <div class="frame-head"><span>04 · Jobs &amp; Multi-Gmail (/jobs)</span><span>390 × 760</span></div>
+        <div class="frame" id="f-jobs">
+          <div class="toprow">
+            <div><h2 class="h1">Jobs</h2><p class="sub">200d multi-Gmail · 30m auto-sync</p></div>
+            <div class="wbadge">W</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <span class="pill" style="background:var(--ink); color:#fff;">All (10)</span>
+            <span class="pill">Waiting (6)</span>
+            <span class="pill">Interview (2)</span>
+            <span class="pill blue">Suggested ≥80%</span>
+          </div>
+          <div class="card">
+            <div class="toprow"><strong style="font-family:'Shippori Mincho',serif; font-size:17px;">AI Engineer · Entrupy &#8599;</strong><span class="pill green">86% Fit</span></div>
+            <div style="font-size:12px; font-weight:700; color:var(--amber);">Waiting · 14 days passed</div>
+            <div class="sub">Source: 005wajid@gmail.com · HR lookup ready</div>
+            <div class="row2"><div class="btn">Draft HR Follow-up</div><div class="btn light">Gmail Thread</div></div>
+          </div>
+          <div class="card" style="border-color:var(--blue);">
+            <div class="toprow"><strong style="font-family:'Shippori Mincho',serif; font-size:17px;">ML Intern · Turing</strong><span class="pill green">91% Fit</span></div>
+            <div style="font-size:12px; font-weight:700; color:var(--blue);">AI Suggested (Excluded from Waiting)</div>
+            <div class="btn crimson">Move to Saved</div>
+          </div>
+          <div class="card dark">
+            <strong style="font-size:12px;">200d Scan Segregation Log</strong>
+            <div style="font-size:11px; color:#CFCBC2;">• i.wajid@op.iitg.ac.in synced · 2 alerts<br/>• noreply@ blocked from follow-ups</div>
+          </div>
+          <div class="bnav"><span>Home</span><span>Resume</span><span class="on">Jobs</span><span>Work</span><span>Portfolio</span></div>
+        </div>
+      </div>
+
+      <!-- 05 WORK -->
+      <div class="frame-wrap" data-id="work">
+        <div class="frame-head"><span>05 · Work &amp; Exp (/work — 4 Tabs)</span><span>390 × 760</span></div>
+        <div class="frame" id="f-work">
+          <div class="toprow">
+            <div><h2 class="h1">Work &amp; Exp</h2><p class="sub">Toggle what enters Best Resume &amp; Portfolio</p></div>
+            <div class="wbadge">W</div>
+          </div>
+          <div class="row2" style="background:#E9E6DE; padding:5px; border-radius:14px; gap:5px;">
+            <div style="background:#fff; padding:8px; border-radius:10px; text-align:center; font-size:11.5px; font-weight:700;">Roles (3)</div>
+            <div style="padding:8px; text-align:center; font-size:11.5px; color:var(--mute); font-weight:600;">Projects (4)</div>
+            <div style="padding:8px; text-align:center; font-size:11.5px; color:var(--mute); font-weight:600;">Events (2)</div>
+            <div style="padding:8px; text-align:center; font-size:11.5px; color:var(--mute); font-weight:600;">Awards (4)</div>
+          </div>
+          <div class="card">
+            <div class="toprow"><strong>LLM Trainer · Turing</strong><span class="pill green">In Resume &#10003;</span></div>
+            <div class="sub">Remote · 2026–Present · Verified</div>
+          </div>
+          <div class="card">
+            <div class="toprow"><strong>Events · Hackathons &amp; Non-IT</strong><span class="pill red">IT / Non-IT</span></div>
+            <div class="sub">Smart India Hackathon — Finalist · IITG</div>
+          </div>
+          <div class="card">
+            <div class="toprow"><strong>Projects · Build Journal &amp; README</strong><span class="pill green">In Resume &#10003;</span></div>
+            <div class="btn">+ Log Milestone / Create Project</div>
+          </div>
+          <div class="bnav"><span>Home</span><span>Resume</span><span>Jobs</span><span class="on">Work</span><span>Portfolio</span></div>
+        </div>
+      </div>
+
+      <!-- 06 PORTFOLIO -->
+      <div class="frame-wrap" data-id="portfolio">
+        <div class="frame-head"><span>06 · 3D Flip-Book (/portfolio)</span><span>390 × 760</span></div>
+        <div class="frame" id="f-portfolio">
+          <div class="toprow">
+            <div><h2 class="h1">Portfolio</h2><p class="sub">Interactive 3D book from verified facts</p></div>
+            <div class="wbadge">W</div>
+          </div>
+          <div class="card" style="background:#EFECE3; padding:12px;">
+            <div class="row2" style="gap:6px;">
+              <div style="background:#fff; border:2.5px solid var(--red); border-radius:4px; padding:10px; min-height:200px;">
+                <div style="font-size:8.5px; font-weight:700; color:var(--mute);">EDUCATION · 04</div>
+                <div style="background:var(--washi); border:1px solid var(--hair); border-radius:6px; padding:7px; margin-top:8px; font-size:9.5px;"><strong>IIT Guwahati</strong><br/>B.Sc. Data Science</div>
+              </div>
+              <div style="background:#fff; border:2.5px solid var(--red); border-radius:4px; padding:10px; min-height:200px;">
+                <div style="font-size:8.5px; font-weight:700; color:var(--mute);">PROJECTS · 05</div>
+                <div style="background:var(--washi); border:1px solid var(--hair); border-radius:6px; padding:7px; margin-top:8px; font-size:9.5px;"><strong>REENO Chatbot</strong><br/><span style="color:var(--red);">LangChain · Groq</span></div>
+              </div>
+            </div>
+            <div class="sub" style="text-align:center;">Tap left or right page directly to turn</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <span class="pill" style="background:var(--ink); color:#fff;">Projects &#10003;</span>
+            <span class="pill" style="background:var(--ink); color:#fff;">Experience &#10003;</span>
+            <span class="pill" style="background:var(--ink); color:#fff;">Education &#10003;</span>
+          </div>
+          <div class="card"><strong style="font-size:13px;">Book Opening Bio</strong><div class="btn crimson">Rewrite with AI</div></div>
+          <div class="bnav"><span>Home</span><span>Resume</span><span>Jobs</span><span>Work</span><span class="on">Portfolio</span></div>
+        </div>
+      </div>
+
+      <!-- 08 CHROME EXTENSION -->
+      <div class="frame-wrap wide" data-id="extension">
+        <div class="frame-head"><span>07 · Chrome Extension MV3 v1.2.2 (Greenhouse / Portals)</span><span>824 × 760</span></div>
+        <div class="frame" id="f-extension" style="background:#EAE6DC;">
+          <div class="toprow" style="align-items:center; background:#2A2A30; color:#CFCBC2; padding:10px 14px; border-radius:12px; font-size:12px;">
+            <span>https://my.greenhouse.io/jobs/entrupy-ai-engineer</span>
+            <div style="background:#fff; color:var(--ink); border-radius:999px; padding:4px 10px; display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700;">
+              <span style="color:var(--green);">86% MATCH</span>
+              <span class="pill" style="padding:2px 8px;">Prefill</span>
+            </div>
+          </div>
+          <div class="card" style="background:var(--washi); border:2px solid var(--ink); padding:16px; gap:12px;">
+            <div style="font-size:10px; font-weight:700; color:var(--red); letter-spacing:.08em;">WRESUME RAM-ONLY ATTACH · 1s JEV WATCHER</div>
+            <h2 class="h1" style="font-size:22px;">Choose resume &middot; AI Engineer</h2>
+            <div class="row3" style="gap:12px;">
+              <div class="card" style="border:2px solid var(--red);">
+                <strong style="font-size:13px;">1. Super tailored</strong>
+                <div style="height:120px; background:var(--washi); border:1px solid var(--hair); border-radius:8px; padding:8px; font-size:10px;"><strong>Wajid Iqbal</strong><br/>Best + Upload + JD</div>
+                <div style="font-size:10px; color:var(--amber);">Left out: PyTorch</div>
+                <div class="btn crimson">Attach PDF</div>
+              </div>
+              <div class="card">
+                <strong style="font-size:13px;">2. Best resume</strong>
+                <div style="height:120px; background:var(--washi); border:1px solid var(--hair); border-radius:8px; padding:8px; font-size:10px;"><strong>Wajid Iqbal</strong><br/>General Enhanced</div>
+                <div style="font-size:10px; color:var(--mute);">80–95% all-purpose</div>
+                <div class="btn">Attach PDF</div>
+              </div>
+              <div class="card">
+                <strong style="font-size:13px;">3. Last uploaded</strong>
+                <div style="height:120px; background:var(--washi); border:1px solid var(--hair); border-radius:8px; padding:8px; font-size:10px;"><strong>Original PDF</strong><br/>As uploaded</div>
+                <div style="font-size:10px; color:var(--mute);">Tap paper to zoom</div>
+                <div class="btn light">Attach PDF</div>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="btn light">Preview Cover Letter &rarr; (?doc=letter)</div>
+              <div class="btn" style="background:var(--green); border-color:var(--green);">Prefill Green Facts + Amber AI Drafts</div>
+            </div>
+          </div>
+          <div class="card">
+            <strong style="font-size:13px;">Personal Info + 9 Free Connectors + Settings</strong>
+            <div class="sub">Token bridge syncs localhost/Vercel sessions seamlessly into MV3 service worker &bull; Always skips salary, visa, gender, caste</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <aside class="right" id="inspector">
+    <div class="sec-h" style="margin-top:0;">Design Tokens</div>
+    <div class="ibox">
+      <div class="swrow"><div class="sw" style="background:#F7F5F0;"></div><span>Paper Background · #F7F5F0</span></div>
+      <div class="swrow"><div class="sw" style="background:#1C1C1E;"></div><span>Ink Primary · #1C1C1E</span></div>
+      <div class="swrow"><div class="sw" style="background:#B7341F;"></div><span>Vermilion Accent · #B7341F</span></div>
+      <div class="swrow"><div class="sw" style="background:#3D6B45;"></div><span>Moss Match / Streak · #3D6B45</span></div>
+      <div class="swrow"><div class="sw" style="background:#E07A16;"></div><span>Activity Orange · #E07A16</span></div>
+      <div class="swrow"><div class="sw" style="background:#264A73;"></div><span>Interview / Suggested · #264A73</span></div>
+    </div>
+
+    <div class="sec-h">Selected Frame</div>
+    <div class="ibox" id="selInfo">
+      <strong id="selTitle">02 · Home Cockpit (/)</strong>
+      <span id="selDesc" style="color:#B8B6AE; line-height:1.45;">Today action digest, Job counters &amp; pipeline bar, 8-week + 52-week Unified Calendar w/ month headers, Resume &amp; Work cards.</span>
+      <div class="code" id="selRoutes">GET /api/home<br/>GET /api/activity<br/>POST /api/jev/sync</div>
+    </div>
+
+    <div class="sec-h">Figma Import Tip</div>
+    <div class="ibox" style="color:#CFCBC2; line-height:1.45;">
+      Drag <strong>WRESUME_Figma_All_Pages.svg</strong> onto any Figma canvas for editable vector layers, OR click <strong>Copy Frame SVG</strong> above and press <strong>Ctrl+V</strong> inside Figma.
+    </div>
+  </aside>
+</div>
+
+<script>
+const SCREENS = {
+  onboarding: { label: '01 · Onboarding', tag: '2 steps', desc: 'PDF parser + 10s First-Impression Meter + IT/Non-IT smart connector batch setup.', routes: 'POST /api/onboarding/parse-resume\nPOST /api/connections/batch' },
+  home: { label: '02 · Home', tag: 'Cockpit', desc: 'Today action digest, Job counters, Resume/Work summary, 8-week + Full-Year Unified Activity Calendar.', routes: 'GET /api/home\nGET /api/activity\nPOST /api/jev/sync' },
+  resume: { label: '03 · Resume', tag: 'Studio', desc: 'A4 Carousel (Best + Last Uploaded), JEV Sync Diff Pill, 4 Formats + ★ FAV, Tailor + Cover Letter.', routes: 'GET /api/resumes\nPOST /api/resumes/enhance\nPOST /api/resumes/tailor\nGET /api/resumes/pdf' },
+  jobs: { label: '04 · Jobs', tag: '200d Mail', desc: 'Multi-Gmail 200d scanner, strict Waiting (Xd) vs Suggested (>=80% Fit), noreply@ block & HR follow-ups.', routes: 'GET /api/jobs\nPOST /api/sync/gmail\nPOST /api/emails/draft\nPOST /api/emails/send' },
+  work: { label: '05 · Work', tag: '4 Tabs', desc: 'Roles, Projects (Build Journal + README), Events (Hackathons & Non-IT), Awards & Certs + In Resume toggle.', routes: 'GET/POST /api/facts\nPATCH/DELETE /api/facts/[id]\nGET/POST /api/projects\nPOST /api/notes' },
+  portfolio: { label: '06 · Portfolio', tag: '3D Book', desc: 'CSS 3D page-turning Flip Book driven live from verified facts, Fullscreen mode & AI bio writer.', routes: 'GET/PUT /api/portfolio\nPOST /api/portfolio/intro' },
+  extension: { label: '07 · Extension', tag: 'MV3 v1.2.2', desc: 'Always-pinned Match pill, 1s JEV job switcher, RAM-only 3-card PDF modal + Cover Letter + Green/Amber prefill.', routes: 'GET /api/extension/profile\nPOST /api/extension/fit\nPOST /api/extension/tailor\nPOST /api/extension/draft-answers' }
+};
+
+let currentSelected = 'home';
+const layersEl = document.getElementById('layers');
+
+Object.entries(SCREENS).forEach(([id, meta]) => {
+  const btn = document.createElement('button');
+  btn.className = 'layer' + (id === currentSelected ? ' active' : '');
+  btn.dataset.id = id;
+  btn.innerHTML = `<span>${meta.label}</span><span class="tag">${meta.tag}</span>`;
+  btn.onclick = () => selectFrame(id, true);
+  layersEl.appendChild(btn);
+});
+
+document.querySelectorAll('.frame-wrap').forEach((w) => {
+  w.addEventListener('click', () => selectFrame(w.dataset.id, false));
+});
+
+function selectFrame(id, scrollInto) {
+  currentSelected = id;
+  document.querySelectorAll('.layer').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
+  document.querySelectorAll('.frame').forEach((f) => f.classList.toggle('selected', f.id === 'f-' + id));
+  const meta = SCREENS[id];
+  document.getElementById('selTitle').textContent = meta.label;
+  document.getElementById('selDesc').textContent = meta.desc;
+  document.getElementById('selRoutes').innerHTML = meta.routes.replace(/\n/g, '<br/>');
+  if (scrollInto) {
+    document.getElementById('f-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  }
+}
+
+function setZoom(scale) {
+  document.getElementById('board').style.transform = `scale(${scale})`;
+}
+
+async function exportSelectedSvg() {
+  const meta = SCREENS[currentSelected];
+  const el = document.getElementById('f-' + currentSelected);
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const html = new XMLSerializer().serializeToString(el);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${html}</div></foreignObject></svg>`;
+  try {
+    await navigator.clipboard.writeText(svg);
+    alert(`Copied ${meta.label} SVG to clipboard! Note: For editable vector shapes/text in Figma, drag WRESUME_Figma_All_Pages.svg directly onto your Figma canvas.`);
+  } catch {
+    alert('Drag WRESUME_Figma_All_Pages.svg directly onto Figma for editable vector layers.');
+  }
+}
+</script>
+</body>
+</html>

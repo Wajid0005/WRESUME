@@ -1,26 +1,335 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-washi: #F7F5F0;
+  --bg-surface: #FFFFFF;
+  --bg-tab: #FBFAF7;
+  --ink-primary: #1C1C1E;
+  --ink-secondary: #5F5E5A;
+  --line-hair: #E4E0D7;
+  --line-input: #D8D4CA;
+  --accent-vermilion: #B7341F;
+  --status-success: #3D6B45;
+  --status-info: #264A73;
+  --status-warning: #8A5A12;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-washi: var(--bg-washi);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-secondary);
+  --color-line: var(--line-hair);
+  --color-vermilion: var(--accent-vermilion);
+  --color-success: var(--status-success);
+  --color-info: var(--status-info);
+  --color-warning: var(--status-warning);
+  --font-heading: var(--font-shippori-mincho), Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--bg-washi);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* 3D Flip-Book Portfolio mechanics (faithful to creative_coding-flip_book) */
+.wfb-stage {
+  perspective: 2000px;
+}
+
+.wfb-book {
+  width: 298px;
+  height: 420px;
+  position: relative;
+  transition: transform 1s ease;
+  transform-style: preserve-3d;
+}
+
+.wfb-book.is-open {
+  transform: translateX(144px);
+}
+
+.wfb-cover-front,
+.wfb-cover-back {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 6px 6px 3px;
+  background-image: url('/flipbook/flip_book_edge_shading.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #B7341F;
+  box-shadow: 0 12px 28px rgba(28, 28, 30, 0.22);
+}
+
+.wfb-cover-front {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  transform-origin: center left;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1), z-index 0s 0.45s;
+  z-index: 99;
+}
+
+.wfb-cover-front.is-flipped {
+  transform: rotateY(-180deg);
+  transition: transform 1.05s cubic-bezier(0.645, 0.045, 0.355, 1), z-index 0s 0.525s;
+  z-index: 1;
+}
+
+.wfb-cover-back {
+  position: relative;
+  z-index: 0;
+}
+
+.wfb-page {
+  width: 288px;
+  height: 400px;
+  position: absolute;
+  top: 10px;
+  left: 1px;
+  border-radius: 0 5px 5px 0;
+  background-color: #FFFFFF;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1), z-index 0s 0.4s;
+}
+
+.wfb-page-face-front {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 0 5px 5px 0;
+  overflow: hidden;
+}
+
+.wfb-page-face-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+  border-radius: 5px 0 0 5px;
+  overflow: hidden;
+}
+
+.wfb-edge-shading {
+  position: absolute;
+  inset: 0;
+  width: 288px;
+  height: 400px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.wfb-p1 { z-index: 8; }
+.wfb-p2 { z-index: 5; }
+.wfb-p3 { z-index: 4; }
+.wfb-p4 { z-index: 3; }
+.wfb-p5 { z-index: 2; }
+
+.wfb-p1.is-flipped { transform: rotateY(-180deg); z-index: 3; }
+.wfb-p2.is-flipped { transform: rotateY(-180deg); z-index: 4; }
+.wfb-p3.is-flipped { transform: rotateY(-180deg); z-index: 5; }
+.wfb-p4.is-flipped { transform: rotateY(-180deg); z-index: 6; }
+.wfb-p5.is-flipped { transform: rotateY(-180deg); z-index: 9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wfb-book,
+  .wfb-cover-front,
+  .wfb-page {
+    transition: none !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Print-to-PDF rules for single-page A4 ATS resume */
+@page {
+  size: A4 portrait;
+  margin: 10mm 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #1C1C1E !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+  }
+}
+
+/* Interactive Projects Flashcard Deck Physics */
+.noscroll::-webkit-scrollbar {
+  display: none;
+}
+.noscroll {
+  scrollbar-width: none;
+}
+
+.wresume-deck-stage {
+  position: relative;
+  height: 312px;
+  perspective: 1200px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.wresume-flash-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  will-change: transform, opacity;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    box-shadow 0.32s ease;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.wresume-flash-card.is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+.wresume-flash-card[data-pos='0'] {
+  z-index: 30;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  opacity: 1;
+  box-shadow: 0 18px 38px rgba(28, 28, 30, 0.22);
+}
+
+.wresume-flash-card[data-pos='1'] {
+  z-index: 20;
+  transform: translate3d(14px, -8px, 0) scale(0.955) rotate(2.4deg);
+  opacity: 0.94;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(28, 28, 30, 0.14);
+}
+
+.wresume-flash-card[data-pos='2'] {
+  z-index: 10;
+  transform: translate3d(-12px, -15px, 0) scale(0.91) rotate(-2.2deg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.wresume-flash-card[data-pos='hidden'] {
+  z-index: 1;
+  transform: translate3d(0, -18px, 0) scale(0.86);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wresume-flash-card.fly-left {
+  transform: translate3d(-125%, 18px, 0) rotate(-14deg) !important;
+  opacity: 0 !important;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.26s ease !important;
+}
+
+.wresume-flash-card.fly-right {
+  transform: translate3d(125%, 18px, 0) rotate(14deg) !important;
+  opacity: 0 !important;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.26s ease !important;
+}
+
+/* Booster Pack Portfolio Opening Physics */
+@keyframes packTopTear {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(-12px, -16px, 0) rotate(-4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(90px, -110px, 0) rotate(14deg) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes packCrumbleToss {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(1) rotate(0deg);
+    opacity: 0.96;
+    filter: contrast(1);
+  }
+  38% {
+    transform: translate3d(-24px, 34px, 0) scale(0.56, 0.48) rotate(-18deg);
+    opacity: 0.95;
+    filter: contrast(1.18);
+  }
+  100% {
+    transform: translate3d(260px, 160px, 0) scale(0.22, 0.18) rotate(52deg);
+    opacity: 0;
+    filter: contrast(1.25);
+  }
+}
+
+@keyframes deckRiseOut {
+  0% {
+    transform: translate3d(0, 26px, 0) scale(0.93);
+  }
+  60% {
+    transform: translate3d(0, -18px, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.pack-tear-strip-anim {
+  animation: packTopTear 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pack-crumble-toss-anim {
+  animation: packCrumbleToss 0.72s cubic-bezier(0.32, 0, 0.67, 0.2) forwards;
+}
+
+.pack-deck-rise-anim {
+  animation: deckRiseOut 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack-tear-strip-anim,
+  .pack-crumble-toss-anim,
+  .pack-deck-rise-anim {
+    animation: none !important;
+  }
 }

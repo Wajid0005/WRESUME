@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WRESUME — Work · Projects Flashcard UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&display=swap" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#F7F5F0',
+            surface: '#FFFFFF',
+            ink: '#1C1C1E',
+            muted: '#5F5E5A',
+            hair: '#E4E0D7',
+            vermilion: '#B7341F',
+            moss: '#3D6B45',
+            amber: '#8A5A12',
+            cobalt: '#264A73',
+          },
+          fontFamily: {
+            heading: ['"Shippori Mincho"', 'Georgia', 'serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      background: #F7F5F0;
+      color: #1C1C1E;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .noscroll::-webkit-scrollbar { display: none; }
+    .noscroll { scrollbar-width: none; }
+
+    /* Flashcard 3D Stack Physics */
+    .deck-stage {
+      position: relative;
+      height: 316px;
+      perspective: 1200px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .flash-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      will-change: transform, opacity;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        box-shadow 0.32s ease;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .flash-card.is-dragging {
+      transition: none;
+      cursor: grabbing;
+    }
+    .flash-card[data-pos="0"] {
+      z-index: 30;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      opacity: 1;
+      box-shadow: 0 18px 38px rgba(28, 28, 30, 0.22);
+    }
+    /* Peeking right & left layered deck feel from reference */
+    .flash-card[data-pos="1"] {
+      z-index: 20;
+      transform: translate3d(14px, -8px, 0) scale(0.955) rotate(2.4deg);
+      opacity: 0.94;
+      pointer-events: none;
+      box-shadow: 0 10px 24px rgba(28, 28, 30, 0.14);
+    }
+    .flash-card[data-pos="2"] {
+      z-index: 10;
+      transform: translate3d(-12px, -15px, 0) scale(0.91) rotate(-2.2deg);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .flash-card[data-pos="hidden"] {
+      z-index: 1;
+      transform: translate3d(0, -18px, 0) scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .flash-card.fly-left {
+      transform: translate3d(-125%, 18px, 0) rotate(-14deg) !important;
+      opacity: 0 !important;
+      transition: transform 0.32s cubic-bezier(0.4, 0, 1, 1), opacity 0.28s ease !important;
+    }
+    .flash-card.fly-right {
+      transform: translate3d(125%, 18px, 0) rotate(14deg) !important;
+      opacity: 0 !important;
+      transition: transform 0.32s cubic-bezier(0.4, 0, 1, 1), opacity 0.28s ease !important;
+    }
+  </style>
+</head>
+<body class="min-h-dvh bg-washi text-ink pb-24">
+  <div class="mx-auto w-full max-w-[460px] md:max-w-[780px] px-5 pt-7 flex flex-col gap-5">
+
+    <!-- Header -->
+    <header class="flex items-start justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-[1.4px] text-vermilion">
+          Work &amp; Experience
+        </div>
+        <h1 class="font-heading text-[34px] font-semibold leading-tight text-ink mt-0.5">
+          Projects
+        </h1>
+        <p class="text-[13.5px] text-muted mt-0.5">
+          Swipe flashcards or tap any build to inspect milestones &amp; toggle resume sync.
+        </p>
+      </div>
+      <a
+        href="#personal-info"
+        aria-label="Personal Info"
+        class="w-[44px] h-[44px] rounded-[12px] bg-vermilion text-washi font-heading text-[20px] font-semibold flex items-center justify-center shrink-0 shadow-sm"
+      >
+        W
+      </a>
+    </header>
+
+    <!-- Main Work Sub-Page Pills -->
+    <nav aria-label="Work sub-pages" class="grid grid-cols-4 rounded-[16px] bg-[#E9E6DE] p-1.5 gap-1">
+      <button type="button" class="min-h-[40px] rounded-[11px] text-[12.5px] font-semibold text-muted hover:text-ink">
+        Roles
+      </button>
+      <button type="button" aria-current="page" class="min-h-[40px] rounded-[11px] bg-surface text-ink text-[12.5px] font-semibold shadow-sm">
+        Projects
+      </button>
+      <button type="button" class="min-h-[40px] rounded-[11px] text-[12.5px] font-semibold text-muted hover:text-ink">
+        Events
+      </button>
+      <button type="button" class="min-h-[40px] rounded-[11px] text-[12.5px] font-semibold text-muted hover:text-ink">
+        Awards
+      </button>
+    </nav>
+
+    <!-- Underline Category Filter Tabs (inspired directly by screenshot) -->
+    <div id="catTabs" role="tablist" aria-label="Project categories" class="noscroll flex items-center gap-5 overflow-x-auto border-b border-hair px-1">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- HERO FLASHCARD DECK -->
+    <section aria-label="Project Flashcard Deck" class="pt-3 flex flex-col gap-3">
+      <div class="deck-stage" id="deckStage">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Deck Navigation Controls -->
+      <div class="flex items-center justify-between px-1">
+        <div id="deckCounter" class="text-[12px] font-medium text-muted">
+          Card 1 of 4 · Swipe left/right
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="prevCardBtn"
+            aria-label="Previous project card"
+            class="w-[38px] h-[38px] rounded-full bg-surface border border-hair text-ink font-semibold flex items-center justify-center hover:border-ink transition-colors"
+          >
+            &lsaquo;
+          </button>
+          <button
+            type="button"
+            id="nextCardBtn"
+            aria-label="Next project card"
+            class="w-[38px] h-[38px] rounded-full bg-ink text-washi font-semibold flex items-center justify-center hover:bg-vermilion transition-colors"
+          >
+            &rsaquo;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HORIZONTAL QUICK SWITCHER CARDS ("Current builds" row like screenshot) -->
+    <section aria-label="Active builds" class="flex flex-col gap-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-[20px] font-semibold text-ink">
+          Active builds
+        </h2>
+        <button
+          type="button"
+          id="toggleNewProjectBtn"
+          class="text-[13px] font-semibold text-vermilion hover:underline"
+        >
+          + New project
+        </button>
+      </div>
+
+      <!-- Quick Add Project Drawer -->
+      <form id="newProjectForm" class="hidden rounded-[20px] bg-surface border border-hair p-4 flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="newProjTitle"
+          required
+          placeholder="Project name (e.g. Portfolio AI v2)"
+          class="flex-1 h-[44px] rounded-[12px] border border-[#D8D4CA] px-3.5 text-[14px] focus:outline-none focus:border-ink"
+        />
+        <input
+          id="newProjStack"
+          placeholder="Stack (e.g. Next.js, Groq)"
+          class="flex-1 h-[44px] rounded-[12px] border border-[#D8D4CA] px-3.5 text-[14px] focus:outline-none focus:border-ink"
+        />
+        <button
+          type="submit"
+          class="h-[44px] px-5 rounded-[12px] bg-ink text-washi text-[14px] font-semibold shrink-0"
+        >
+          Create
+        </button>
+      </form>
+
+      <div id="miniRail" class="noscroll flex gap-3 overflow-x-auto pb-1">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ACTIVE PROJECT DETAIL: JOURNAL / README -->
+    <section id="detailSection" class="rounded-[24px] bg-surface border border-hair p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Selected Project</span>
+          <h3 id="detailTitle" class="font-heading text-[22px] font-semibold text-ink">
+            REENO Chatbot
+          </h3>
+        </div>
+        <div class="inline-flex rounded-[12px] bg-[#E9E6DE] p-1 gap-1">
+          <button type="button" id="tabJournal" class="min-h-[36px] px-3.5 rounded-[9px] bg-surface text-ink text-[13px] font-semibold">
+            Journal
+          </button>
+          <button type="button" id="tabReadme" class="min-h-[36px] px-3.5 rounded-[9px] text-muted text-[13px] font-semibold">
+            README
+          </button>
+        </div>
+      </div>
+
+      <div id="journalPane" class="flex flex-col gap-3">
+        <div id="notesList" class="divide-y divide-hair">
+          <!-- Notes -->
+        </div>
+        <form id="addNoteForm" class="flex gap-2">
+          <input
+            id="noteInput"
+            placeholder="Log a milestone, bug fix, or metric..."
+            class="flex-1 h-[46px] rounded-[14px] border border-[#D8D4CA] bg-washi/60 px-4 text-[14px] focus:outline-none focus:border-ink"
+          />
+          <button
+            type="submit"
+            class="h-[46px] px-5 rounded-[14px] bg-ink text-washi text-[14px] font-semibold hover:bg-vermilion transition-colors shrink-0"
+          >
+            Add
+          </button>
+        </form>
+      </div>
+
+      <div id="readmePane" class="hidden rounded-[16px] bg-washi border border-hair p-4 text-[13.5px] leading-relaxed text-ink whitespace-pre-wrap">
+        <!-- README Draft -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none transition-all duration-200 bg-ink text-washi text-[13px] font-medium px-4 py-2.5 rounded-[14px] shadow-xl z-50">
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CATEGORIES = [
+    { key: 'all', label: 'All Builds' },
+    { key: 'ai', label: 'AI & LLMs' },
+    { key: 'fullstack', label: 'Full-Stack' },
+    { key: 'data', label: 'Data & Viz' },
+  ];
+
+  // Editorial palette card themes harmonized with WRESUME Washi paper
+  const PROJECTS = [
+    {
+      id: 'reeno',
+      category: 'ai',
+      tag: 'AI & LLMs',
+      title: 'REENO Chatbot',
+      subtitle: 'LangChain & Groq persona assistant with persistent conversation memory.',
+      stack: 'Python · LangChain · Groq · FastAPI',
+      source: 'Synced from GitHub',
+      progress: 86,
+      milestoneLabel: '12 / 14 milestones',
+      inResume: true,
+      cardTheme: 'bg-[#1C1C1E] text-[#F7F5F0]',
+      pillTheme: 'bg-[#FFFFFF]/12 text-[#E4E0D7]',
+      barFill: '#7DB387',
+      miniBg: 'bg-[#1C1C1E] text-[#F7F5F0]',
+      sparkline: '0,28 24,22 48,25 72,15 96,17 120,8 144,11 168,4',
+      notes: [
+        { date: '22 Dec', source: 'GitHub', body: 'Added Groq streaming fallback and trimmed context latency below 400ms.' },
+        { date: '18 Dec', source: 'Manual', body: 'Deployed live persona memory endpoints cleanly.' },
+      ],
+      readme: '# REENO Chatbot\n\nConversational persona assistant orchestrated with LangChain + Groq LPU inference.\n\n- Sub-400ms response streaming\n- Session memory persistence\n- Live FastAPI deployment',
+    },
+    {
+      id: 'jd-fit',
+      category: 'ai',
+      tag: 'AI & Chrome',
+      title: 'JD Fit Scorer',
+      subtitle: 'Manifest V3 extension that scores job alignment and attaches tailored A4 PDFs from RAM.',
+      stack: 'TypeScript · Chrome MV3 · Next.js · Groq',
+      source: 'GitHub + Local',
+      progress: 92,
+      milestoneLabel: '11 / 12 milestones',
+      inResume: true,
+      cardTheme: 'bg-[#B7341F] text-[#F7F5F0]',
+      pillTheme: 'bg-[#FFFFFF]/18 text-[#F7F5F0]',
+      barFill: '#F7F5F0',
+      miniBg: 'bg-[#B7341F] text-[#F7F5F0]',
+      sparkline: '0,30 24,26 48,18 72,20 96,12 120,10 144,6 168,3',
+      notes: [
+        { date: '23 Dec', source: 'WRESUME', body: 'Shipped 1-second JEV job switcher + pinned match pill + 3-card PDF modal.' },
+        { date: '20 Dec', source: 'Manual', body: 'Added Green verified prefill + Amber AI essay drafting.' },
+      ],
+      readme: '# JD Fit Scorer & WRESUME Extension\n\nZero-disk Manifest V3 companion for job portals.\n\n- 1s JEV job signature change detection\n- 3-card thumbnail selector (Super Tailored / Best / Uploaded)\n- In-RAM A4 Cover Letter + Resume PDF injection',
+    },
+    {
+      id: 'census',
+      category: 'data',
+      tag: 'Data & Viz',
+      title: 'Census Dashboard',
+      subtitle: 'Interactive demographic & district explorer turning public census data into clear visuals.',
+      stack: 'Python · Pandas · Plotly · SQL',
+      source: 'Synced from GitHub',
+      progress: 75,
+      milestoneLabel: '9 / 12 milestones',
+      inResume: true,
+      cardTheme: 'bg-[#264A73] text-[#F7F5F0]',
+      pillTheme: 'bg-[#FFFFFF]/16 text-[#E4E0D7]',
+      barFill: '#7DB387',
+      miniBg: 'bg-[#264A73] text-[#F7F5F0]',
+      sparkline: '0,24 24,26 48,20 72,16 96,18 120,12 144,14 168,7',
+      notes: [
+        { date: '15 Dec', source: 'GitHub', body: 'Added district-level literacy & employment filters with mobile responsiveness.' },
+      ],
+      readme: '# Census Explorer Dashboard\n\nTransforms raw public census datasets into fast filterable insights using Pandas aggregations and SQL views.',
+    },
+    {
+      id: 'wresume',
+      category: 'fullstack',
+      tag: 'Full-Stack',
+      title: 'WRESUME OS',
+      subtitle: 'Verified career OS: 200-day Gmail scanner, unified streak calendar & 3D flip-book portfolio.',
+      stack: 'Next.js 16 · Supabase · Tailwind · Gemini',
+      source: 'Synced from Notion',
+      progress: 88,
+      milestoneLabel: '14 / 16 milestones',
+      inResume: true,
+      cardTheme: 'bg-[#3D6B45] text-[#F7F5F0]',
+      pillTheme: 'bg-[#FFFFFF]/16 text-[#F7F5F0]',
+      barFill: '#F7F5F0',
+      miniBg: 'bg-[#3D6B45] text-[#F7F5F0]',
+      sparkline: '0,32 24,24 48,22 72,14 96,15 120,9 144,7 168,2',
+      notes: [
+        { date: '23 Dec', source: 'WRESUME', body: 'Upgraded Home to Redesign v3 and Work Roles to Full-time/Part-time/Freelance.' },
+      ],
+      readme: '# WRESUME Career OS\n\n- Zero-hallucination verified facts vault\n- Multi-inbox 200d Gmail tracker\n- 8-week unified activity streak calendar',
+    },
+  ];
+
+  let activeCat = 'all';
+  let deckOrder = PROJECTS.map((p) => p.id);
+  let detailMode = 'journal';
+
+  const catTabsEl = document.getElementById('catTabs');
+  const deckStageEl = document.getElementById('deckStage');
+  const miniRailEl = document.getElementById('miniRail');
+  const deckCounterEl = document.getElementById('deckCounter');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('opacity-0', 'translate-y-4');
+    toastEl.classList.add('opacity-100', 'translate-y-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.add('opacity-0', 'translate-y-4');
+      toastEl.classList.remove('opacity-100', 'translate-y-0');
+    }, 2200);
+  }
+
+  function getFilteredIds() {
+    if (activeCat === 'all') return deckOrder;
+    return deckOrder.filter((id) => {
+      const p = PROJECTS.find((x) => x.id === id);
+      return p && p.category === activeCat;
+    });
+  }
+
+  function getFrontProject() {
+    const visible = getFilteredIds();
+    return PROJECTS.find((p) => p.id === visible[0]) || PROJECTS[0];
+  }
+
+  function renderTabs() {
+    catTabsEl.innerHTML = CATEGORIES.map((c) => {
+      const on = c.key === activeCat;
+      return `<button type="button" role="tab" aria-selected="${on}" data-cat="${c.key}"
+        class="pb-2.5 text-[14px] whitespace-nowrap transition-colors border-b-2 ${
+          on ? 'border-ink text-ink font-bold' : 'border-transparent text-muted font-medium hover:text-ink'
+        }">${c.label}</button>`;
+    }).join('');
+  }
+
+  function renderDeck() {
+    const visibleIds = getFilteredIds();
+    deckStageEl.innerHTML = '';
+
+    visibleIds.forEach((id, idx) => {
+      const p = PROJECTS.find((x) => x.id === id);
+      if (!p) return;
+      const posAttr = idx < 3 ? String(idx) : 'hidden';
+
+      const card = document.createElement('article');
+      card.className = `flash-card ${p.cardTheme}`;
+      card.dataset.id = p.id;
+      card.dataset.pos = posAttr;
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-2 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${p.pillTheme}">${p.tag}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${p.pillTheme}">${p.source}</span>
+            </div>
+            <h2 class="font-heading text-[28px] leading-[1.12] font-semibold">${p.title}</h2>
+            <p class="text-[13.5px] leading-snug opacity-90 max-w-[320px]">${p.subtitle}</p>
+          </div>
+          <svg viewBox="0 0 168 36" class="w-[92px] h-[34px] shrink-0 opacity-85 hidden sm:block" aria-hidden="true">
+            <polyline points="${p.sparkline}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between text-[11.5px] opacity-85">
+            <span class="truncate">${p.stack}</span>
+            <span class="font-semibold shrink-0 ml-2">${p.progress}%</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-[#FFFFFF]/20 overflow-hidden">
+            <div style="width:${p.progress}%; background:${p.barFill}" class="h-full rounded-full transition-all duration-500"></div>
+          </div>
+
+          <!-- Floating White Pill CTA + Bookmark Toggle matching reference image -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <button type="button" data-action="focus-journal"
+              class="flex-1 min-h-[46px] rounded-full bg-surface text-ink text-[14px] font-bold shadow-sm hover:brightness-95 transition-all">
+              Open Build Journal
+            </button>
+            <button type="button" data-action="toggle-bookmark" aria-label="Toggle in Best Resume"
+              title="${p.inResume ? 'Included in Best Resume' : 'Hidden from Resume'}"
+              class="w-[46px] h-[46px] rounded-full bg-surface text-ink flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${p.inResume ? '#B7341F' : 'none'}" stroke="${p.inResume ? '#B7341F' : '#1C1C1E'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (idx === 0) attachDragBehavior(card);
+      deckStageEl.appendChild(card);
+    });
+
+    deckCounterEl.textContent = `Card 1 of ${visibleIds.length} · Swipe or tap arrows`;
+    renderMiniRail(visibleIds);
+    renderDetail();
+  }
+
+  function renderMiniRail(visibleIds) {
+    const frontId = visibleIds[0];
+    miniRailEl.innerHTML = visibleIds.map((id) => {
+      const p = PROJECTS.find((x) => x.id === id);
+      const isFront = id === frontId;
+      return `
+        <button type="button" data-pick="${p.id}"
+          class="min-w-[178px] max-w-[190px] rounded-[20px] p-4 text-left flex flex-col justify-between gap-3 shrink-0 transition-all ${p.miniBg} ${
+            isFront ? 'ring-2 ring-ink ring-offset-2 ring-offset-washi scale-[1.01]' : 'opacity-85 hover:opacity-100'
+          }">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFFFFF]/18">${p.tag}</span>
+            <div class="font-heading text-[16px] font-semibold leading-tight mt-2">${p.title}</div>
+          </div>
+          <div>
+            <div class="text-[11px] opacity-85 mb-1">${p.milestoneLabel}</div>
+            <div class="h-1 w-full rounded-full bg-[#FFFFFF]/25 overflow-hidden">
+              <div style="width:${p.progress}%; background:#FFFFFF" class="h-full rounded-full"></div>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderDetail() {
+    const p = getFrontProject();
+    document.getElementById('detailTitle').textContent = `${p.title} · ${p.inResume ? 'In Resume ✓' : 'Hidden'}`;
+    const listEl = document.getElementById('notesList');
+    listEl.innerHTML = p.notes.length
+      ? p.notes.map((n) => `
+          <div class="py-3">
+            <div class="text-[11.5px] text-muted">${n.date} · ${n.source}</div>
+            <p class="text-[14px] text-ink mt-0.5">${n.body}</p>
+          </div>`).join('')
+      : '<p class="py-4 text-[13.5px] text-muted">No notes logged yet.</p>';
+    document.getElementById('readmePane').textContent = p.readme;
+  }
+
+  function cycleNext(direction = 'left') {
+    const visibleIds = getFilteredIds();
+    if (visibleIds.length <= 1) return;
+    const frontCard = deckStageEl.querySelector('[data-pos="0"]');
+    if (frontCard) {
+      frontCard.classList.add(direction === 'right' ? 'fly-right' : 'fly-left');
+    }
+    setTimeout(() => {
+      const firstVisible = visibleIds[0];
+      deckOrder = deckOrder.filter((id) => id !== firstVisible);
+      deckOrder.push(firstVisible);
+      renderDeck();
+    }, 240);
+  }
+
+  function cyclePrev() {
+    const visibleIds = getFilteredIds();
+    if (visibleIds.length <= 1) return;
+    const lastVisible = visibleIds[visibleIds.length - 1];
+    deckOrder = [lastVisible, ...deckOrder.filter((id) => id !== lastVisible)];
+    renderDeck();
+  }
+
+  function bringToFront(id) {
+    deckOrder = [id, ...deckOrder.filter((x) => x !== id)];
+    renderDeck();
+  }
+
+  function attachDragBehavior(card) {
+    let startX = 0;
+    let dx = 0;
+    let dragging = false;
+
+    card.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      startX = e.clientX;
+      dx = 0;
+      card.classList.add('is-dragging');
+      card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      card.style.transform = `translate3d(${dx}px, ${Math.abs(dx) * 0.04}px, 0) rotate(${dx * 0.05}deg)`;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove('is-dragging');
+      card.style.transform = '';
+      if (Math.abs(dx) > 78) {
+        cycleNext(dx > 0 ? 'right' : 'left');
+      }
+    };
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+  }
+
+  // Event wiring
+  catTabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    activeCat = btn.dataset.cat;
+    renderTabs();
+    renderDeck();
+  });
+
+  deckStageEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const p = getFrontProject();
+    if (btn.dataset.action === 'toggle-bookmark') {
+      p.inResume = !p.inResume;
+      renderDeck();
+      showToast(p.inResume ? `"${p.title}" included in Best Resume` : `"${p.title}" hidden from Resume`);
+    } else if (btn.dataset.action === 'focus-journal') {
+      document.getElementById('detailSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('noteInput').focus();
+    }
+  });
+
+  miniRailEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pick]');
+    if (btn) bringToFront(btn.dataset.pick);
+  });
+
+  document.getElementById('nextCardBtn').addEventListener('click', () => cycleNext('left'));
+  document.getElementById('prevCardBtn').addEventListener('click', cyclePrev);
+
+  document.getElementById('tabJournal').addEventListener('click', () => {
+    detailMode = 'journal';
+    document.getElementById('journalPane').classList.remove('hidden');
+    document.getElementById('readmePane').classList.add('hidden');
+    document.getElementById('tabJournal').classList.add('bg-surface', 'text-ink');
+    document.getElementById('tabJournal').classList.remove('text-muted');
+    document.getElementById('tabReadme').classList.remove('bg-surface', 'text-ink');
+    document.getElementById('tabReadme').classList.add('text-muted');
+  });
+
+  document.getElementById('tabReadme').addEventListener('click', () => {
+    detailMode = 'readme';
+    document.getElementById('readmePane').classList.remove('hidden');
+    document.getElementById('journalPane').classList.add('hidden');
+    document.getElementById('tabReadme').classList.add('bg-surface', 'text-ink');
+    document.getElementById('tabReadme').classList.remove('text-muted');
+    document.getElementById('tabJournal').classList.remove('bg-surface', 'text-ink');
+    document.getElementById('tabJournal').classList.add('text-muted');
+  });
+
+  document.getElementById('addNoteForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('noteInput');
+    const txt = input.value.trim();
+    if (!txt) return;
+    const p = getFrontProject();
+    p.notes.unshift({ date: 'Today', source: 'Manual', body: txt });
+    input.value = '';
+    renderDetail();
+    showToast('Added note to ' + p.title);
+  });
+
+  document.getElementById('toggleNewProjectBtn').addEventListener('click', () => {
+    document.getElementById('newProjectForm').classList.toggle('hidden');
+  });
+
+  document.getElementById('newProjectForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titleInput = document.getElementById('newProjTitle');
+    const stackInput = document.getElementById('newProjStack');
+    const name = titleInput.value.trim();
+    if (!name) return;
+    const newId = 'proj-' + Date.now();
+    PROJECTS.unshift({
+      id: newId,
+      category: 'fullstack',
+      tag: 'New Build',
+      title: name,
+      subtitle: 'Newly started project flashcard — log milestones below.',
+      stack: stackInput.value.trim() || 'WRESUME Stack',
+      source: 'Manual',
+      progress: 20,
+      milestoneLabel: '1 / 5 milestones',
+      inResume: true,
+      cardTheme: 'bg-[#1C1C1E] text-[#F7F5F0]',
+      pillTheme: 'bg-[#FFFFFF]/12 text-[#E4E0D7]',
+      barFill: '#7DB387',
+      miniBg: 'bg-[#1C1C1E] text-[#F7F5F0]',
+      sparkline: '0,30 40,26 80,22 120,16 168,12',
+      notes: [],
+      readme: `# ${name}\n\n${stackInput.value.trim() || ''}`,
+    });
+    deckOrder.unshift(newId);
+    activeCat = 'all';
+    titleInput.value = '';
+    stackInput.value = '';
+    document.getElementById('newProjectForm').classList.add('hidden');
+    renderTabs();
+    renderDeck();
+    showToast(`Added "${name}" flashcard`);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') cycleNext('left');
+    if (e.key === 'ArrowLeft') cyclePrev();
+  });
+
+  renderTabs();
+  renderDeck();
+})();
+</script>
+</body>
+</html>
