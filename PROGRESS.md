@@ -51,3 +51,15 @@
 6. **Public Portfolio Route (`/u/[slug]`) & Remote MCP Server (`/api/mcp`):** Expose public portfolio links (`is_public = true`) and a user-scoped remote MCP endpoint.
 7. **Pre-Launch & Post-Launch Full QA Evaluation (Suites 1–7):** Run the 7-suite Selenium + unit evaluation **twice** — (1) locally before going live (cleaning any temporary login shortcut before deploy), and (2) again on the live Vercel URL + phone.
 8. **Push to GitHub & Deploy on Vercel Hobby:** Add production env vars, update OAuth redirects, configure `CRON_SECRET`, run `D:\JEV\register_hourly_task.ps1` if desired on Windows, and test on phone.
+
+## v2 Roadmap (Next Version Loaded Features)
+1. **AI Interview Coach**
+   - **What it does:** Takes your Resume + Job Description + Target Role, conducts a voice mock interview, asks adaptive follow-up questions, scores your response, and shows a stronger improved version.
+   - **Problem solved:** Fixes confident-sounding generic/wrong answers with structured rubric feedback instead of guesswork.
+   - **Stack & Evals:** Speech-to-text (`Whisper` / `Deepgram`), stateful conversation & memory (`LangGraph`), rubric evaluation (`relevance`, `structure`, `specificity`, `business impact`), and voice output (`ElevenLabs` / `OpenAI TTS`).
+2. **Voice of Customer Copilot**
+   - Planned for v2 roadmap feedback & signal synthesis.
+3. **Internal Knowledge-Base Assistant**
+   - **What it does:** Answers HR/policy/support questions accurately across scattered company docs (`Drive`, `Slack`, `Notion`, `Jira`) with inline citations, freshness checks, and permission-aware filtering.
+   - **Problem solved:** Eliminates time wasted hunting across tools and reduces hallucinated policy answers.
+   - **Stack & Evals:** Advanced hybrid-search RAG (`LangGraph` + hybrid search), metadata-filtered access control, last-updated freshness tracking, and evals (`citation precision`, `refusal quality`, `hallucination rate`).
